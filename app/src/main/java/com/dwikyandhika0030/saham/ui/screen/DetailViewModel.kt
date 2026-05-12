@@ -36,13 +36,12 @@ class DetailViewModel(private val dao: StockDao) : ViewModel() {
         }
     }
 
-    fun resetUpdateSuccess() {
-        _updateSuccess.value = false
-    }
+    fun resetUpdateSuccess() { _updateSuccess.value = false }
 
+    // ✅ soft delete
     fun deleteStock(stock: Stock, onDone: () -> Unit = {}) {
         viewModelScope.launch {
-            dao.deleteStock(stock)
+            dao.softDelete(stock.id)
             onDone()
         }
     }
