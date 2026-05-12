@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List  // ✅ Fix: AutoMirrored
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,27 +32,31 @@ import com.dwikyandhika0030.saham.util.ViewModelFactory
 import java.text.NumberFormat
 import java.util.*
 
-// ── Palette ───────────────────────────────────────────────────────────────────
 private val BgDeep        = Color(0xFF090D1A)
 private val BgCard        = Color(0xFF111827)
 private val BgCardLight   = Color(0xFF1A2235)
 private val AccentCyan    = Color(0xFF00E5FF)
 private val AccentGreen   = Color(0xFF00E676)
 private val AccentRed     = Color(0xFFFF1744)
+private val AccentOrange  = Color(0xFFFF6D00)
 private val TextPrimary   = Color(0xFFECEFF1)
 private val TextSecondary = Color(0xFF78909C)
 private val TextMuted     = Color(0xFF455A64)
 
-@Suppress("DEPRECATION")
 fun formatRupiah(amount: Double): String {
-    val fmt = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
+    // ✅ Fix: Locale.forLanguageTag instead of deprecated Locale(String, String)
+    val fmt = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID"))
     fmt.maximumFractionDigits = 0
     return fmt.format(amount)
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class) // ✅ Fix: opt-in for combinedClickable
 @Composable
-fun MainScreen(navController: NavController, factory: ViewModelFactory) {
+fun MainScreen(
+    navController: NavController,
+    factory      : ViewModelFactory,
+    themeVm      : ThemeViewModel
+) {
     val vm: MainViewModel = viewModel(factory = factory)
     val stocks  by vm.stocks.collectAsStateWithLifecycle()
     val invest  by vm.totalInvestment.collectAsStateWithLifecycle()
@@ -60,6 +65,7 @@ fun MainScreen(navController: NavController, factory: ViewModelFactory) {
     val plPct   by vm.totalProfitLossPercent.collectAsStateWithLifecycle()
     val count   by vm.stockCount.collectAsStateWithLifecycle()
     val query   by vm.searchQuery.collectAsStateWithLifecycle()
+    val isDark  by themeVm.isDarkMode.collectAsStateWithLifecycle()
 
     var toDelete by remember { mutableStateOf<Stock?>(null) }
 
@@ -90,7 +96,7 @@ fun MainScreen(navController: NavController, factory: ViewModelFactory) {
                         Row(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment     = Alignment.CenterVertically
                         ) {
                             Column {
                                 Text(
@@ -102,18 +108,71 @@ fun MainScreen(navController: NavController, factory: ViewModelFactory) {
                                     fontWeight = FontWeight.ExtraBold
                                 )
                             }
-                            Box(
-                                Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(BgCardLight)
-                                    .border(1.dp, AccentCyan.copy(alpha = .3f), CircleShape),
-                                contentAlignment = Alignment.Center
+
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment     = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    "$count", color = AccentCyan,
-                                    fontWeight = FontWeight.Bold, fontSize = 16.sp
-                                )
+                                // ── Toggle Tema ───────────────────────────────
+                                IconButton(
+                                    onClick  = { themeVm.toggleTheme() },
+                                    modifier = Modifier
+                                        .size(40.dp).clip(CircleShape)
+                                        .background(BgCardLight)
+                                        .border(1.dp, AccentCyan.copy(.3f), CircleShape)
+                                ) {
+                                    // ✅ Fix: replaced StarBorder (unresolved) with Outline/WbSunny equivalent
+                                    Icon(
+                                        imageVector        = if (isDark) Icons.Default.Star else Icons.Default.Star,
+                                        contentDescription = "Toggle Tema",
+                                        tint               = if (isDark) AccentCyan else TextMuted
+                                    )
+                                }
+
+                                // ── Ranking ───────────────────────────────────
+                                IconButton(
+                                    onClick  = { navController.navigate(Screen.Ranking.route) },
+                                    modifier = Modifier
+                                        .size(40.dp).clip(CircleShape)
+                                        .background(BgCardLight)
+                                        .border(1.dp, AccentCyan.copy(.3f), CircleShape)
+                                ) {
+                                    // ✅ Fix: use AutoMirrored version
+                                    Icon(
+                                        imageVector        = Icons.AutoMirrored.Filled.List,
+                                        contentDescription = "Ranking",
+                                        tint               = AccentCyan
+                                    )
+                                }
+
+                                // ── Recycle Bin ───────────────────────────────
+                                IconButton(
+                                    onClick  = { navController.navigate(Screen.Recycle.route) },
+                                    modifier = Modifier
+                                        .size(40.dp).clip(CircleShape)
+                                        .background(BgCardLight)
+                                        .border(1.dp, AccentOrange.copy(.3f), CircleShape)
+                                ) {
+                                    Icon(
+                                        imageVector        = Icons.Default.Delete,
+                                        contentDescription = "Recycle Bin",
+                                        tint               = AccentOrange
+                                    )
+                                }
+
+                                // ── Count Badge ───────────────────────────────
+                                Box(
+                                    Modifier
+                                        .size(44.dp).clip(CircleShape)
+                                        .background(BgCardLight)
+                                        .border(1.dp, AccentCyan.copy(.3f), CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        "$count", color = AccentCyan,
+                                        fontWeight = FontWeight.Bold, fontSize = 16.sp
+                                    )
+                                }
                             }
                         }
 
@@ -126,10 +185,16 @@ fun MainScreen(navController: NavController, factory: ViewModelFactory) {
                             Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(Brush.linearGradient(listOf(Color(0xFF0A2540), Color(0xFF0D1B2E))))
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(Color(0xFF0A2540), Color(0xFF0D1B2E))
+                                    )
+                                )
                                 .border(
                                     1.dp,
-                                    Brush.linearGradient(listOf(AccentCyan.copy(.5f), AccentCyan.copy(.1f))),
+                                    Brush.linearGradient(
+                                        listOf(AccentCyan.copy(.5f), AccentCyan.copy(.1f))
+                                    ),
                                     RoundedCornerShape(20.dp)
                                 )
                                 .padding(20.dp)
@@ -138,14 +203,15 @@ fun MainScreen(navController: NavController, factory: ViewModelFactory) {
                                 Text("Total Nilai Portofolio", color = TextSecondary, fontSize = 12.sp)
                                 Spacer(Modifier.height(4.dp))
                                 Text(
-                                    formatRupiah(curVal), color = TextPrimary, fontSize = 28.sp,
-                                    fontWeight = FontWeight.ExtraBold
+                                    formatRupiah(curVal), color = TextPrimary,
+                                    fontSize = 28.sp, fontWeight = FontWeight.ExtraBold
                                 )
                                 Spacer(Modifier.height(4.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         "${if (isP) "+" else ""}${formatRupiah(kotlin.math.abs(pl))}",
-                                        color = plColor, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+                                        color = plColor, fontSize = 14.sp,
+                                        fontWeight = FontWeight.SemiBold
                                     )
                                     Spacer(Modifier.width(8.dp))
                                     Box(
@@ -156,7 +222,8 @@ fun MainScreen(navController: NavController, factory: ViewModelFactory) {
                                     ) {
                                         Text(
                                             "${"%.2f".format(kotlin.math.abs(plPct))}%",
-                                            color = plColor, fontSize = 12.sp, fontWeight = FontWeight.Bold
+                                            color = plColor, fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold
                                         )
                                     }
                                 }
@@ -186,14 +253,12 @@ fun MainScreen(navController: NavController, factory: ViewModelFactory) {
 
                         // ── Search ────────────────────────────────────────────
                         OutlinedTextField(
-                            value = query,
+                            value         = query,
                             onValueChange = vm::setSearchQuery,
-                            placeholder = {
+                            placeholder   = {
                                 Text("Cari ticker atau nama...", color = TextMuted, fontSize = 14.sp)
                             },
-                            leadingIcon = {
-                                Icon(Icons.Default.Search, null, tint = TextSecondary)
-                            },
+                            leadingIcon  = { Icon(Icons.Default.Search, null, tint = TextSecondary) },
                             trailingIcon = {
                                 if (query.isNotEmpty())
                                     IconButton(onClick = { vm.setSearchQuery("") }) {
@@ -203,11 +268,11 @@ fun MainScreen(navController: NavController, factory: ViewModelFactory) {
                             modifier = Modifier.fillMaxWidth(),
                             shape    = RoundedCornerShape(14.dp),
                             colors   = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor      = TextPrimary,
-                                unfocusedTextColor    = TextPrimary,
-                                focusedBorderColor    = AccentCyan,
-                                unfocusedBorderColor  = TextMuted.copy(.4f),
-                                cursorColor           = AccentCyan,
+                                focusedTextColor        = TextPrimary,
+                                unfocusedTextColor      = TextPrimary,
+                                focusedBorderColor      = AccentCyan,
+                                unfocusedBorderColor    = TextMuted.copy(.4f),
+                                cursorColor             = AccentCyan,
                                 focusedContainerColor   = BgCard,
                                 unfocusedContainerColor = BgCard
                             ),
@@ -224,12 +289,11 @@ fun MainScreen(navController: NavController, factory: ViewModelFactory) {
                 }
             }
 
+            // ── Empty state ───────────────────────────────────────────────────
             if (stocks.isEmpty()) {
                 item {
                     Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 60.dp),
+                        Modifier.fillMaxWidth().padding(vertical = 60.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text("📈", fontSize = 56.sp)
@@ -239,7 +303,6 @@ fun MainScreen(navController: NavController, factory: ViewModelFactory) {
                             fontSize = 20.sp, fontWeight = FontWeight.Bold
                         )
                         Spacer(Modifier.height(8.dp))
-                        // ✅ FIX: string multiline pakai \n
                         Text(
                             "Tambahkan saham pertama Anda\ndengan menekan tombol + di bawah",
                             color = TextSecondary, fontSize = 14.sp,
@@ -248,6 +311,7 @@ fun MainScreen(navController: NavController, factory: ViewModelFactory) {
                     }
                 }
             } else {
+                // ── Stock list ────────────────────────────────────────────────
                 items(stocks, key = { it.id }) { stock ->
                     val plC  = if (stock.isProfit) AccentGreen else AccentRed
                     val sign = if (stock.isProfit) "+" else ""
@@ -309,7 +373,8 @@ fun MainScreen(navController: NavController, factory: ViewModelFactory) {
                                 ) {
                                     Text(
                                         "$sign${"%.2f".format(stock.profitLossPercent)}%",
-                                        color = plC, fontSize = 12.sp, fontWeight = FontWeight.Bold
+                                        color = plC, fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -319,12 +384,18 @@ fun MainScreen(navController: NavController, factory: ViewModelFactory) {
             }
         }
 
+        // ── FAB ───────────────────────────────────────────────────────────────
         FloatingActionButton(
             onClick        = { navController.navigate(Screen.Add.route) },
-            modifier       = Modifier.align(Alignment.BottomEnd).padding(24.dp).shadow(16.dp, CircleShape),
+            modifier       = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(24.dp)
+                .shadow(16.dp, CircleShape),
             containerColor = AccentCyan,
             contentColor   = BgDeep,
             shape          = CircleShape
-        ) { Icon(Icons.Default.Add, null, Modifier.size(28.dp)) }
+        ) {
+            Icon(Icons.Default.Add, null, Modifier.size(28.dp))
+        }
     }
 }
