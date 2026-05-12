@@ -14,12 +14,13 @@ data class Stock(
     val quantity: Int,
     val sector: String = "",
     val notes: String = "",
-    val buyDate: Long = System.currentTimeMillis()
+    val buyDate: Long = System.currentTimeMillis(),
+    val deletedAt: Long? = null  // ✅ null = aktif, ada nilai = di recycle bin
 ) {
-    val totalInvestment: Double get() = buyPrice * quantity * 100
-    val currentValue: Double    get() = currentPrice * quantity * 100
-    val profitLoss: Double      get() = currentValue - totalInvestment
+    val totalInvestment: Double  get() = buyPrice * quantity * 100
+    val currentValue: Double     get() = currentPrice * quantity * 100
+    val profitLoss: Double       get() = currentValue - totalInvestment
     val profitLossPercent: Double get() =
         if (totalInvestment != 0.0) (profitLoss / totalInvestment) * 100 else 0.0
-    val isProfit: Boolean get() = profitLoss >= 0
+    val isProfit: Boolean        get() = profitLoss >= 0
 }
