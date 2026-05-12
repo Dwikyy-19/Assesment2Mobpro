@@ -6,28 +6,35 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.dwikyandhika0030.saham.ui.screen.AddScreen
-import com.dwikyandhika0030.saham.ui.screen.DetailScreen
-import com.dwikyandhika0030.saham.ui.screen.MainScreen
+import com.dwikyandhika0030.saham.ui.screen.*
 import com.dwikyandhika0030.saham.util.ViewModelFactory
 
 @Composable
 fun NavGraph(
     navController: NavHostController,
-    factory: ViewModelFactory
+    factory      : ViewModelFactory,
+    themeVm      : ThemeViewModel
 ) {
-    NavHost(
-        navController  = navController,
-        startDestination = Screen.Main.route
-    ) {
+    NavHost(navController = navController, startDestination = Screen.Main.route) {
+
         composable(Screen.Main.route) {
-            MainScreen(navController = navController, factory = factory)
+            MainScreen(
+                navController = navController,
+                factory       = factory,
+                themeVm       = themeVm
+            )
         }
         composable(Screen.Add.route) {
             AddScreen(navController = navController, factory = factory)
         }
+        composable(Screen.Ranking.route) {
+            RankingScreen(navController = navController, factory = factory)
+        }
+        composable(Screen.Recycle.route) {
+            RecycleScreen(navController = navController, factory = factory)
+        }
         composable(
-            route = Screen.Detail.route,
+            route     = Screen.Detail.route,
             arguments = listOf(navArgument("stockId") { type = NavType.IntType })
         ) { backStackEntry ->
             val stockId = backStackEntry.arguments?.getInt("stockId") ?: return@composable
