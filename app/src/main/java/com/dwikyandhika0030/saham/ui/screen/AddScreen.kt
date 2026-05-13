@@ -6,7 +6,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack  // ✅ FIX
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,19 +18,30 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.dwikyandhika0030.saham.model.Stock
 import com.dwikyandhika0030.saham.util.ViewModelFactory
 
-private val BgDeep      = Color(0xFF090D1A)
-private val BgCard      = Color(0xFF111827)
-private val BgCardLight = Color(0xFF1A2235)
+// Accent colors
 private val AccentCyan  = Color(0xFF00E5FF)
 private val AccentGreen = Color(0xFF00E676)
 private val AccentRed   = Color(0xFFFF1744)
-private val TextPrimary = Color(0xFFECEFF1)
-private val TextMuted   = Color(0xFF455A64)
+
+// Dark mode colors
+private val Dark_BgDeep      = Color(0xFF090D1A)
+private val Dark_BgCard      = Color(0xFF111827)
+private val Dark_BgCardLight = Color(0xFF1A2235)
+private val Dark_TextPrimary = Color(0xFFECEFF1)
+private val Dark_TextMuted   = Color(0xFF455A64)
+
+// Light mode colors
+private val Light_BgDeep      = Color(0xFFF0F4F8)
+private val Light_BgCard      = Color(0xFFFFFFFF)
+private val Light_BgCardLight = Color(0xFFE2EAF4)
+private val Light_TextPrimary = Color(0xFF0D1B2E)
+private val Light_TextMuted   = Color(0xFF90A4AE)
 
 val SectorList = listOf(
     "Keuangan", "Teknologi", "Energi", "Kesehatan",
@@ -39,8 +50,25 @@ val SectorList = listOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddScreen(navController: NavController, factory: ViewModelFactory) {
+fun AddScreen(
+    navController: NavController,
+    factory      : ViewModelFactory,
+    themeVm      : ThemeViewModel
+) {
     val vm: MainViewModel = viewModel(factory = factory)
+    val isDark by themeVm.isDarkMode.collectAsStateWithLifecycle()
+
+    // Pilih warna berdasarkan tema
+    val bgDeep      = if (isDark) Dark_BgDeep      else Light_BgDeep
+    val bgCard      = if (isDark) Dark_BgCard      else Light_BgCard
+    val bgCardLight = if (isDark) Dark_BgCardLight else Light_BgCardLight
+    val textPrimary = if (isDark) Dark_TextPrimary else Light_TextPrimary
+    val textMuted   = if (isDark) Dark_TextMuted   else Light_TextMuted
+
+    val headerGradient = if (isDark)
+        Brush.verticalGradient(listOf(Color(0xFF0D1B2E), Dark_BgDeep))
+    else
+        Brush.verticalGradient(listOf(Color(0xFFDCEAF8), Light_BgDeep))
 
     var ticker   by remember { mutableStateOf("") }
     var name     by remember { mutableStateOf("") }
@@ -62,36 +90,34 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
         Triple(pl, pct, pl >= 0)
     }
 
-
     val tfColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor      = TextPrimary,
-        unfocusedTextColor    = TextPrimary,
-        focusedBorderColor    = AccentCyan,
-        unfocusedBorderColor  = TextMuted.copy(.4f),
-        cursorColor           = AccentCyan,
-        focusedContainerColor   = BgCard,
-        unfocusedContainerColor = BgCard,
-        focusedLabelColor     = AccentCyan
+        focusedTextColor        = textPrimary,
+        unfocusedTextColor      = textPrimary,
+        focusedBorderColor      = AccentCyan,
+        unfocusedBorderColor    = textMuted.copy(.4f),
+        cursorColor             = AccentCyan,
+        focusedContainerColor   = bgCard,
+        unfocusedContainerColor = bgCard,
+        focusedLabelColor       = AccentCyan
     )
 
-    Box(Modifier.fillMaxSize().background(BgDeep)) {
+    Box(Modifier.fillMaxSize().background(bgDeep)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
 
 
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color(0xFF0D1B2E), BgDeep)))
+                    .background(headerGradient)
                     .padding(top = 48.dp, bottom = 20.dp)
                     .padding(horizontal = 20.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
-                        onClick   = { navController.popBackStack() },
-                        modifier  = Modifier.size(40.dp).clip(CircleShape).background(BgCardLight)
+                        onClick  = { navController.popBackStack() },
+                        modifier = Modifier.size(40.dp).clip(CircleShape).background(bgCardLight)
                     ) {
-
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = TextPrimary)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = textPrimary)
                     }
                     Spacer(Modifier.width(12.dp))
                     Column {
@@ -100,21 +126,22 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
                             fontWeight = FontWeight.Bold, letterSpacing = 3.sp
                         )
                         Text(
-                            "Data Investasi Baru", color = TextPrimary, fontSize = 22.sp,
+                            "Data Investasi Baru", color = textPrimary, fontSize = 22.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                     }
                 }
             }
 
+
             Column(Modifier.padding(horizontal = 20.dp)) {
 
-
+                // Preview P/L
                 preview?.let { (pl, pct, isP) ->
                     val plC = if (isP) AccentGreen else AccentRed
                     Card(
                         Modifier.fillMaxWidth(), RoundedCornerShape(16.dp),
-                        CardDefaults.cardColors(containerColor = BgCard),
+                        CardDefaults.cardColors(containerColor = bgCard),
                         border = BorderStroke(1.dp, plC.copy(.4f))
                     ) {
                         Row(
@@ -123,7 +150,7 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
                         ) {
                             Column {
                                 Text(
-                                    "Preview P/L", color = Color(0xFF78909C), fontSize = 11.sp,
+                                    "Preview P/L", color = textMuted, fontSize = 11.sp,
                                     letterSpacing = 1.sp, fontWeight = FontWeight.Bold
                                 )
                                 Text(
@@ -153,18 +180,18 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
                     fontWeight = FontWeight.Bold, letterSpacing = 2.sp
                 )
                 Spacer(Modifier.height(8.dp))
-
                 OutlinedTextField(
                     ticker, { ticker = it.uppercase() }, Modifier.fillMaxWidth(),
-                    label  = { Text("Ticker (contoh: BBCA)", color = TextMuted) },
+                    label  = { Text("Ticker (contoh: BBCA)", color = textMuted) },
                     shape  = RoundedCornerShape(12.dp), colors = tfColors, singleLine = true
                 )
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     name, { name = it }, Modifier.fillMaxWidth(),
-                    label  = { Text("Nama Perusahaan", color = TextMuted) },
+                    label  = { Text("Nama Perusahaan", color = textMuted) },
                     shape  = RoundedCornerShape(12.dp), colors = tfColors, singleLine = true
                 )
+
 
                 Spacer(Modifier.height(20.dp))
                 Text(
@@ -172,27 +199,27 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
                     fontWeight = FontWeight.Bold, letterSpacing = 2.sp
                 )
                 Spacer(Modifier.height(8.dp))
-
                 OutlinedTextField(
                     buyPrice, { buyPrice = it }, Modifier.fillMaxWidth(),
-                    label          = { Text("Harga Beli (Rp/lembar)", color = TextMuted) },
+                    label           = { Text("Harga Beli (Rp/lembar)", color = textMuted) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape          = RoundedCornerShape(12.dp), colors = tfColors, singleLine = true
+                    shape           = RoundedCornerShape(12.dp), colors = tfColors, singleLine = true
                 )
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     curPrice, { curPrice = it }, Modifier.fillMaxWidth(),
-                    label          = { Text("Harga Saat Ini (Rp/lembar)", color = TextMuted) },
+                    label           = { Text("Harga Saat Ini (Rp/lembar)", color = textMuted) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape          = RoundedCornerShape(12.dp), colors = tfColors, singleLine = true
+                    shape           = RoundedCornerShape(12.dp), colors = tfColors, singleLine = true
                 )
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     quantity, { quantity = it }, Modifier.fillMaxWidth(),
-                    label          = { Text("Jumlah Lot (1 lot = 100 lembar)", color = TextMuted) },
+                    label           = { Text("Jumlah Lot (1 lot = 100 lembar)", color = textMuted) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    shape          = RoundedCornerShape(12.dp), colors = tfColors, singleLine = true
+                    shape           = RoundedCornerShape(12.dp), colors = tfColors, singleLine = true
                 )
+
 
                 Spacer(Modifier.height(20.dp))
                 Text(
@@ -200,22 +227,22 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
                     fontWeight = FontWeight.Bold, letterSpacing = 2.sp
                 )
                 Spacer(Modifier.height(8.dp))
-
-
                 ExposedDropdownMenuBox(showDrop, { showDrop = it }) {
                     OutlinedTextField(
                         sector, {}, readOnly = true,
-                        label         = { Text("Sektor", color = TextMuted) },
-                        trailingIcon  = { ExposedDropdownMenuDefaults.TrailingIcon(showDrop) },
-                        modifier      = Modifier.fillMaxWidth()
+                        label        = { Text("Sektor", color = textMuted) },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(showDrop) },
+                        modifier     = Modifier.fillMaxWidth()
                             .menuAnchor(MenuAnchorType.PrimaryNotEditable),
-                        shape         = RoundedCornerShape(12.dp), colors = tfColors
+                        shape        = RoundedCornerShape(12.dp), colors = tfColors
                     )
-                    ExposedDropdownMenu(showDrop, { showDrop = false },
-                        modifier = Modifier.background(BgCard)) {
+                    ExposedDropdownMenu(
+                        showDrop, { showDrop = false },
+                        modifier = Modifier.background(bgCard)
+                    ) {
                         SectorList.forEach { s ->
                             DropdownMenuItem(
-                                { Text(s, color = TextPrimary) },
+                                { Text(s, color = textPrimary) },
                                 onClick = { sector = s; showDrop = false }
                             )
                         }
@@ -224,7 +251,7 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     notes, { notes = it }, Modifier.fillMaxWidth(),
-                    label    = { Text("Catatan (opsional)", color = TextMuted) },
+                    label    = { Text("Catatan (opsional)", color = textMuted) },
                     shape    = RoundedCornerShape(12.dp), colors = tfColors,
                     minLines = 3, maxLines = 5
                 )
@@ -244,16 +271,17 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
                     }
                 }
 
+
                 Spacer(Modifier.height(24.dp))
                 Button(
                     onClick = {
                         errMsg = ""
                         when {
-                            ticker.isBlank()                -> errMsg = "Ticker tidak boleh kosong"
-                            name.isBlank()                  -> errMsg = "Nama perusahaan tidak boleh kosong"
-                            buyPrice.toDoubleOrNull() == null -> errMsg = "Harga beli tidak valid"
-                            curPrice.toDoubleOrNull() == null -> errMsg = "Harga saat ini tidak valid"
-                            (quantity.toIntOrNull() ?: 0) <= 0 -> errMsg = "Jumlah lot tidak valid"
+                            ticker.isBlank()                     -> errMsg = "Ticker tidak boleh kosong"
+                            name.isBlank()                       -> errMsg = "Nama perusahaan tidak boleh kosong"
+                            buyPrice.toDoubleOrNull() == null    -> errMsg = "Harga beli tidak valid"
+                            curPrice.toDoubleOrNull() == null    -> errMsg = "Harga saat ini tidak valid"
+                            (quantity.toIntOrNull() ?: 0) <= 0  -> errMsg = "Jumlah lot tidak valid"
                             else -> {
                                 vm.insertStock(
                                     Stock(
@@ -275,7 +303,7 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
                     colors   = ButtonDefaults.buttonColors(containerColor = AccentCyan)
                 ) {
                     Text(
-                        "Simpan Saham", color = BgDeep, fontWeight = FontWeight.ExtraBold,
+                        "Simpan Saham", color = Dark_BgDeep, fontWeight = FontWeight.ExtraBold,
                         fontSize = 16.sp, letterSpacing = 0.5.sp
                     )
                 }
