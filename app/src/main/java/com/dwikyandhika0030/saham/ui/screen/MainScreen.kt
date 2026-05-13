@@ -115,7 +115,7 @@ fun MainScreen(
     Box(Modifier.fillMaxSize().background(bgDeep)) {
         LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
 
-            // ── HEADER ────────────────────────────────────────────────────────
+
             item {
                 Box(
                     Modifier
@@ -145,8 +145,7 @@ fun MainScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment     = Alignment.CenterVertically
                             ) {
-                                // ── Tombol Dark/Light Mode ────────────────────
-                                // Dark = Icons.Default.Star (bulan tidak ada), Light = Icons.Default.Brightness5
+
                                 IconButton(
                                     onClick  = { themeVm.toggleTheme() },
                                     modifier = Modifier
@@ -166,7 +165,7 @@ fun MainScreen(
                                     )
                                 }
 
-                                // ── Tombol Ranking ────────────────────────────
+
                                 IconButton(
                                     onClick  = { navController.navigate(Screen.Ranking.route) },
                                     modifier = Modifier
@@ -182,7 +181,7 @@ fun MainScreen(
                                     )
                                 }
 
-                                // ── Tombol Recycle Bin ────────────────────────
+
                                 IconButton(
                                     onClick  = { navController.navigate(Screen.Recycle.route) },
                                     modifier = Modifier
@@ -198,8 +197,7 @@ fun MainScreen(
                                     )
                                 }
 
-                                // ── Tombol Grid/List Toggle ───────────────────
-                                // Grid = Icons.Default.Apps, List = Icons.Default.Menu
+
                                 IconButton(
                                     onClick  = { isGridView = !isGridView },
                                     modifier = Modifier
@@ -226,7 +224,7 @@ fun MainScreen(
 
                         Spacer(Modifier.height(20.dp))
 
-                        // ── Summary card ──────────────────────────────────────
+
                         val isP     = pl >= 0
                         val plColor = if (isP) AccentGreen else AccentRed
 
@@ -296,7 +294,7 @@ fun MainScreen(
 
                         Spacer(Modifier.height(20.dp))
 
-                        // ── Search ────────────────────────────────────────────
+
                         OutlinedTextField(
                             value         = query,
                             onValueChange = vm::setSearchQuery,
@@ -344,7 +342,7 @@ fun MainScreen(
                 }
             }
 
-            // ── EMPTY STATE ───────────────────────────────────────────────────
+
             if (stocks.isEmpty()) {
                 item {
                     Column(
@@ -367,7 +365,7 @@ fun MainScreen(
                 }
 
             } else if (isGridView) {
-                // ── GRID VIEW ─────────────────────────────────────────────────
+
                 item {
                     LazyVerticalGrid(
                         columns               = GridCells.Fixed(2),
@@ -396,7 +394,7 @@ fun MainScreen(
                 }
 
             } else {
-                // ── LIST VIEW ─────────────────────────────────────────────────
+
                 items(stocks, key = { it.id }) { stock ->
                     StockListCard(
                         stock         = stock,
@@ -412,7 +410,7 @@ fun MainScreen(
             }
         }
 
-        // ── FAB ───────────────────────────────────────────────────────────────
+
         FloatingActionButton(
             onClick        = { navController.navigate(Screen.Add.route) },
             modifier       = Modifier
@@ -428,9 +426,7 @@ fun MainScreen(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// LIST CARD
-// ─────────────────────────────────────────────────────────────────────────────
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun StockListCard(
@@ -506,9 +502,8 @@ private fun StockListCard(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GRID CARD
-// ─────────────────────────────────────────────────────────────────────────────
+
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun StockGridCard(
