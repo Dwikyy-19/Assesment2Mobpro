@@ -25,34 +25,64 @@ import androidx.navigation.NavController
 import com.dwikyandhika0030.saham.model.Stock
 import com.dwikyandhika0030.saham.util.ViewModelFactory
 
-private val BgDeep        = Color(0xFF090D1A)
-private val BgCard        = Color(0xFF111827)
-private val BgCardLight   = Color(0xFF1A2235)
-private val AccentCyan    = Color(0xFF00E5FF)
-private val AccentGreen   = Color(0xFF00E676)
-private val AccentRed     = Color(0xFFFF1744)
-private val AccentGold    = Color(0xFFFFD700)
-private val AccentSilver  = Color(0xFFC0C0C0)
-private val AccentBronze  = Color(0xFFCD7F32)
-private val TextPrimary   = Color(0xFFECEFF1)
-private val TextSecondary = Color(0xFF78909C)
-private val TextMuted     = Color(0xFF455A64)
+
+private val AccentCyan   = Color(0xFF00E5FF)
+private val AccentGreen  = Color(0xFF00E676)
+private val AccentRed    = Color(0xFFFF1744)
+private val AccentGold   = Color(0xFFFFD700)
+private val AccentSilver = Color(0xFFC0C0C0)
+private val AccentBronze = Color(0xFFCD7F32)
+
+
+private val Dark_BgDeep        = Color(0xFF090D1A)
+private val Dark_BgCard        = Color(0xFF111827)
+private val Dark_BgCardLight   = Color(0xFF1A2235)
+private val Dark_TextPrimary   = Color(0xFFECEFF1)
+private val Dark_TextSecondary = Color(0xFF78909C)
+private val Dark_TextMuted     = Color(0xFF455A64)
+
+
+private val Light_BgDeep        = Color(0xFFF0F4F8)
+private val Light_BgCard        = Color(0xFFFFFFFF)
+private val Light_BgCardLight   = Color(0xFFE2EAF4)
+private val Light_TextPrimary   = Color(0xFF0D1B2E)
+private val Light_TextSecondary = Color(0xFF4A6275)
+private val Light_TextMuted     = Color(0xFF90A4AE)
 
 @Composable
-fun RankingScreen(navController: NavController, factory: ViewModelFactory) {
+fun RankingScreen(
+    navController: NavController,
+    factory      : ViewModelFactory,
+    themeVm      : ThemeViewModel
+) {
     val vm: RankingViewModel = viewModel(factory = factory)
     val gainers by vm.topGainers.collectAsStateWithLifecycle()
     val losers  by vm.topLosers.collectAsStateWithLifecycle()
+    val isDark  by themeVm.isDarkMode.collectAsStateWithLifecycle()
+
+
+    val bgDeep        = if (isDark) Dark_BgDeep        else Light_BgDeep
+    val bgCard        = if (isDark) Dark_BgCard        else Light_BgCard
+    val bgCardLight   = if (isDark) Dark_BgCardLight   else Light_BgCardLight
+    val textPrimary   = if (isDark) Dark_TextPrimary   else Light_TextPrimary
+    val textSecondary = if (isDark) Dark_TextSecondary else Light_TextSecondary
+    val textMuted     = if (isDark) Dark_TextMuted     else Light_TextMuted
+
+    val headerGradient = if (isDark)
+        Brush.verticalGradient(listOf(Color(0xFF0D1B2E), Dark_BgDeep))
+    else
+        Brush.verticalGradient(listOf(Color(0xFFDCEAF8), Light_BgDeep))
 
     var selectedTab by remember { mutableIntStateOf(0) }
     val tabs = listOf("🚀 Top Gainer", "📉 Top Loser")
 
-    Box(Modifier.fillMaxSize().background(BgDeep)) {
+    Box(Modifier.fillMaxSize().background(bgDeep)) {
         LazyColumn {
             item {
                 Box(
-                    Modifier.fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color(0xFF0D1B2E), BgDeep)))
+                    Modifier
+                        .fillMaxWidth()
+                        .background(headerGradient)
                         .padding(top = 48.dp, bottom = 16.dp)
                         .padding(horizontal = 20.dp)
                 ) {
@@ -60,22 +90,29 @@ fun RankingScreen(navController: NavController, factory: ViewModelFactory) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(
                                 onClick  = { navController.popBackStack() },
-                                modifier = Modifier.size(40.dp).clip(CircleShape).background(BgCardLight)
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(bgCardLight)
                             ) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = TextPrimary)
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = textPrimary)
                             }
                             Spacer(Modifier.width(12.dp))
                             Column {
-                                Text("RANKING", color = AccentCyan, fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-                                Text("Top Gainer & Loser", color = TextPrimary, fontSize = 22.sp,
-                                    fontWeight = FontWeight.ExtraBold)
+                                Text(
+                                    "RANKING", color = AccentCyan, fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold, letterSpacing = 3.sp
+                                )
+                                Text(
+                                    "Top Gainer & Loser", color = textPrimary, fontSize = 22.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
                             }
                         }
                         Spacer(Modifier.height(16.dp))
                         TabRow(
                             selectedTabIndex = selectedTab,
-                            containerColor   = BgCard,
+                            containerColor   = bgCard,
                             contentColor     = AccentCyan,
                             indicator        = { tabPositions ->
                                 TabRowDefaults.SecondaryIndicator(
@@ -89,9 +126,11 @@ fun RankingScreen(navController: NavController, factory: ViewModelFactory) {
                                     selected = selectedTab == i,
                                     onClick  = { selectedTab = i },
                                     text = {
-                                        Text(title,
-                                            color = if (selectedTab == i) AccentCyan else TextSecondary,
-                                            fontWeight = FontWeight.SemiBold)
+                                        Text(
+                                            title,
+                                            color      = if (selectedTab == i) AccentCyan else textSecondary,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
                                     }
                                 )
                             }
@@ -109,15 +148,20 @@ fun RankingScreen(navController: NavController, factory: ViewModelFactory) {
                     ) {
                         Text("📊", fontSize = 48.sp)
                         Spacer(Modifier.height(12.dp))
-                        Text("Belum ada data saham", color = TextSecondary, fontSize = 16.sp)
+                        Text("Belum ada data saham", color = textSecondary, fontSize = 16.sp)
                     }
                 }
             } else {
                 itemsIndexed(list) { index, stock ->
                     RankingCard(
-                        rank   = index + 1,
-                        stock  = stock,
-                        isGain = selectedTab == 0
+                        rank          = index + 1,
+                        stock         = stock,
+                        isGain        = selectedTab == 0,
+                        bgCard        = bgCard,
+                        bgCardLight   = bgCardLight,
+                        textPrimary   = textPrimary,
+                        textSecondary = textSecondary,
+                        textMuted     = textMuted
                     )
                 }
             }
@@ -127,13 +171,22 @@ fun RankingScreen(navController: NavController, factory: ViewModelFactory) {
 }
 
 @Composable
-fun RankingCard(rank: Int, stock: Stock, isGain: Boolean) {
-    val plColor  = if (stock.isProfit) AccentGreen else AccentRed
+fun RankingCard(
+    rank         : Int,
+    stock        : Stock,
+    isGain       : Boolean,
+    bgCard       : Color,
+    bgCardLight  : Color,
+    textPrimary  : Color,
+    textSecondary: Color,
+    textMuted    : Color
+) {
+    val plColor   = if (stock.isProfit) AccentGreen else AccentRed
     val rankColor = when (rank) {
         1    -> AccentGold
         2    -> AccentSilver
         3    -> AccentBronze
-        else -> TextMuted
+        else -> textMuted
     }
     val rankEmoji = when (rank) {
         1 -> "🥇"; 2 -> "🥈"; 3 -> "🥉"; else -> "#$rank"
@@ -144,46 +197,56 @@ fun RankingCard(rank: Int, stock: Stock, isGain: Boolean) {
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 5.dp),
         shape  = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = BgCard),
+        colors = CardDefaults.cardColors(containerColor = bgCard),
         border = BorderStroke(1.dp, rankColor.copy(.3f))
     ) {
         Row(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Rank badge
+
             Box(
-                Modifier.size(40.dp).clip(CircleShape)
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
                     .background(rankColor.copy(.15f))
                     .border(1.dp, rankColor.copy(.5f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(rankEmoji, fontSize = if (rank <= 3) 18.sp else 12.sp,
-                    color = rankColor, fontWeight = FontWeight.ExtraBold)
+                Text(
+                    rankEmoji,
+                    fontSize   = if (rank <= 3) 18.sp else 12.sp,
+                    color      = rankColor,
+                    fontWeight = FontWeight.ExtraBold
+                )
             }
             Spacer(Modifier.width(12.dp))
 
-            // Ticker box
+
             Box(
-                Modifier.size(44.dp).clip(RoundedCornerShape(10.dp))
-                    .background(BgCardLight)
+                Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(bgCardLight)
                     .border(1.dp, plColor.copy(.4f), RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(stock.ticker.take(3), color = plColor,
-                    fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                Text(
+                    stock.ticker.take(3), color = plColor,
+                    fontSize = 10.sp, fontWeight = FontWeight.ExtraBold
+                )
             }
             Spacer(Modifier.width(12.dp))
 
             Column(Modifier.weight(1f)) {
-                Text(stock.ticker, color = TextPrimary,
-                    fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Text(stock.name, color = TextSecondary, fontSize = 12.sp)
+                Text(stock.ticker, color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(stock.name, color = textSecondary, fontSize = 12.sp)
             }
 
             Column(horizontalAlignment = Alignment.End) {
                 Box(
-                    Modifier.clip(RoundedCornerShape(8.dp))
+                    Modifier
+                        .clip(RoundedCornerShape(8.dp))
                         .background(plColor.copy(.15f))
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
@@ -193,7 +256,7 @@ fun RankingCard(rank: Int, stock: Stock, isGain: Boolean) {
                     )
                 }
                 Spacer(Modifier.height(4.dp))
-                Text(formatRupiah(stock.currentPrice), color = TextSecondary, fontSize = 11.sp)
+                Text(formatRupiah(stock.currentPrice), color = textSecondary, fontSize = 11.sp)
             }
         }
     }
