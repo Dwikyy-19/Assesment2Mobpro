@@ -31,21 +31,48 @@ import com.dwikyandhika0030.saham.util.ViewModelFactory
 import java.text.SimpleDateFormat
 import java.util.*
 
-private val BgDeep        = Color(0xFF090D1A)
-private val BgCard        = Color(0xFF111827)
-private val BgCardLight   = Color(0xFF1A2235)
-private val AccentCyan    = Color(0xFF00E5FF)
-private val AccentGreen   = Color(0xFF00E676)
-private val AccentRed     = Color(0xFFFF1744)
-private val AccentOrange  = Color(0xFFFF6D00)
-private val TextPrimary   = Color(0xFFECEFF1)
-private val TextSecondary = Color(0xFF78909C)
-private val TextMuted     = Color(0xFF455A64)
+// Accent colors
+private val AccentCyan   = Color(0xFF00E5FF)
+private val AccentRed    = Color(0xFFFF1744)
+private val AccentOrange = Color(0xFFFF6D00)
+
+// Dark mode colors
+private val Dark_BgDeep        = Color(0xFF090D1A)
+private val Dark_BgCard        = Color(0xFF111827)
+private val Dark_BgCardLight   = Color(0xFF1A2235)
+private val Dark_TextPrimary   = Color(0xFFECEFF1)
+private val Dark_TextSecondary = Color(0xFF78909C)
+private val Dark_TextMuted     = Color(0xFF455A64)
+
+// Light mode colors
+private val Light_BgDeep        = Color(0xFFF0F4F8)
+private val Light_BgCard        = Color(0xFFFFFFFF)
+private val Light_BgCardLight   = Color(0xFFE2EAF4)
+private val Light_TextPrimary   = Color(0xFF0D1B2E)
+private val Light_TextSecondary = Color(0xFF4A6275)
+private val Light_TextMuted     = Color(0xFF90A4AE)
 
 @Composable
-fun RecycleScreen(navController: NavController, factory: ViewModelFactory) {
+fun RecycleScreen(
+    navController: NavController,
+    factory      : ViewModelFactory,
+    themeVm      : ThemeViewModel
+) {
     val vm: RecycleViewModel = viewModel(factory = factory)
     val deleted by vm.deletedStocks.collectAsStateWithLifecycle()
+    val isDark  by themeVm.isDarkMode.collectAsStateWithLifecycle()
+
+    val bgDeep        = if (isDark) Dark_BgDeep        else Light_BgDeep
+    val bgCard        = if (isDark) Dark_BgCard        else Light_BgCard
+    val bgCardLight   = if (isDark) Dark_BgCardLight   else Light_BgCardLight
+    val textPrimary   = if (isDark) Dark_TextPrimary   else Light_TextPrimary
+    val textSecondary = if (isDark) Dark_TextSecondary else Light_TextSecondary
+    val textMuted     = if (isDark) Dark_TextMuted     else Light_TextMuted
+
+    val headerGradient = if (isDark)
+        Brush.verticalGradient(listOf(Color(0xFF0D1B2E), Dark_BgDeep))
+    else
+        Brush.verticalGradient(listOf(Color(0xFFDCEAF8), Light_BgDeep))
 
     var showEmptyConfirm  by remember { mutableStateOf(false) }
     var toDeletePermanent by remember { mutableStateOf<Stock?>(null) }
@@ -72,12 +99,13 @@ fun RecycleScreen(navController: NavController, factory: ViewModelFactory) {
         )
     }
 
-    Box(Modifier.fillMaxSize().background(BgDeep)) {
+    Box(Modifier.fillMaxSize().background(bgDeep)) {
         LazyColumn {
             item {
                 Box(
-                    Modifier.fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color(0xFF0D1B2E), BgDeep)))
+                    Modifier
+                        .fillMaxWidth()
+                        .background(headerGradient)
                         .padding(top = 48.dp, bottom = 16.dp)
                         .padding(horizontal = 20.dp)
                 ) {
@@ -90,22 +118,31 @@ fun RecycleScreen(navController: NavController, factory: ViewModelFactory) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(
                                     onClick  = { navController.popBackStack() },
-                                    modifier = Modifier.size(40.dp).clip(CircleShape).background(BgCardLight)
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .background(bgCardLight)
                                 ) {
-                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = TextPrimary)
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = textPrimary)
                                 }
                                 Spacer(Modifier.width(12.dp))
                                 Column {
-                                    Text("RECYCLE BIN", color = AccentOrange, fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-                                    Text("Saham Terhapus", color = TextPrimary, fontSize = 22.sp,
-                                        fontWeight = FontWeight.ExtraBold)
+                                    Text(
+                                        "RECYCLE BIN", color = AccentOrange, fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold, letterSpacing = 3.sp
+                                    )
+                                    Text(
+                                        "Saham Terhapus", color = textPrimary, fontSize = 22.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
                                 }
                             }
                             if (deleted.isNotEmpty()) {
                                 IconButton(
                                     onClick  = { showEmptyConfirm = true },
-                                    modifier = Modifier.size(40.dp).clip(CircleShape)
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
                                         .background(AccentRed.copy(.1f))
                                         .border(1.dp, AccentRed.copy(.3f), CircleShape)
                                 ) {
@@ -125,18 +162,27 @@ fun RecycleScreen(navController: NavController, factory: ViewModelFactory) {
                     ) {
                         Text("🗑️", fontSize = 56.sp)
                         Spacer(Modifier.height(16.dp))
-                        Text("Recycle Bin Kosong", color = TextPrimary,
-                            fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            "Recycle Bin Kosong", color = textPrimary,
+                            fontSize = 20.sp, fontWeight = FontWeight.Bold
+                        )
                         Spacer(Modifier.height(8.dp))
-                        Text("Saham yang dihapus akan muncul di sini",
-                            color = TextSecondary, fontSize = 14.sp,
-                            textAlign = TextAlign.Center)
+                        Text(
+                            "Saham yang dihapus akan muncul di sini",
+                            color = textSecondary, fontSize = 14.sp,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
             } else {
                 items(deleted, key = { it.id }) { stock ->
                     RecycleCard(
                         stock           = stock,
+                        bgCard          = bgCard,
+                        bgCardLight     = bgCardLight,
+                        textPrimary     = textPrimary,
+                        textSecondary   = textSecondary,
+                        textMuted       = textMuted,
                         onRestore       = { vm.restore(stock) },
                         onDeleteForever = { toDeletePermanent = stock }
                     )
@@ -148,52 +194,68 @@ fun RecycleScreen(navController: NavController, factory: ViewModelFactory) {
 }
 
 @Composable
-fun RecycleCard(stock: Stock, onRestore: () -> Unit, onDeleteForever: () -> Unit) {
+fun RecycleCard(
+    stock          : Stock,
+    bgCard         : Color,
+    bgCardLight    : Color,
+    textPrimary    : Color,
+    textSecondary  : Color,
+    textMuted      : Color,
+    onRestore      : () -> Unit,
+    onDeleteForever: () -> Unit
+) {
     val dateStr = stock.deletedAt?.let {
         SimpleDateFormat("dd MMM yyyy, HH:mm", Locale("id", "ID")).format(Date(it))
     } ?: "-"
 
     Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp),
-        shape    = RoundedCornerShape(16.dp),
-        colors   = CardDefaults.cardColors(containerColor = BgCard),
-        border   = BorderStroke(1.dp, AccentRed.copy(.2f))
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 5.dp),
+        shape  = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = bgCard),
+        border = BorderStroke(1.dp, AccentRed.copy(.2f))
     ) {
         Row(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
-                    .background(BgCardLight)
+                Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(bgCardLight)
                     .border(1.dp, AccentRed.copy(.3f), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(stock.ticker.take(3), color = AccentRed,
-                    fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                Text(
+                    stock.ticker.take(3), color = AccentRed,
+                    fontSize = 11.sp, fontWeight = FontWeight.ExtraBold
+                )
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(stock.ticker, color = TextPrimary,
-                    fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Text(stock.name, color = TextSecondary, fontSize = 12.sp)
-                Text("Dihapus: $dateStr", color = TextMuted, fontSize = 10.sp)
+                Text(stock.ticker, color = textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(stock.name, color = textSecondary, fontSize = 12.sp)
+                Text("Dihapus: $dateStr", color = textMuted, fontSize = 10.sp)
             }
             Column(horizontalAlignment = Alignment.End) {
-                // Restore button
                 IconButton(
                     onClick  = onRestore,
-                    modifier = Modifier.size(36.dp).clip(CircleShape)
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
                         .background(AccentCyan.copy(.1f))
                         .border(1.dp, AccentCyan.copy(.4f), CircleShape)
                 ) {
                     Icon(Icons.Default.Refresh, null, tint = AccentCyan, modifier = Modifier.size(18.dp))
                 }
                 Spacer(Modifier.height(6.dp))
-                // Delete forever button
                 IconButton(
                     onClick  = onDeleteForever,
-                    modifier = Modifier.size(36.dp).clip(CircleShape)
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
                         .background(AccentRed.copy(.1f))
                         .border(1.dp, AccentRed.copy(.3f), CircleShape)
                 ) {
