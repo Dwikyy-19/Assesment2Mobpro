@@ -8,7 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack  // ✅ FIX
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,23 +30,53 @@ import com.dwikyandhika0030.saham.util.ViewModelFactory
 import java.text.SimpleDateFormat
 import java.util.*
 
-private val BgDeep        = Color(0xFF090D1A)
-private val BgCard        = Color(0xFF111827)
-private val BgCardLight   = Color(0xFF1A2235)
-private val AccentCyan    = Color(0xFF00E5FF)
-private val AccentGreen   = Color(0xFF00E676)
-private val AccentRed     = Color(0xFFFF1744)
-private val TextPrimary   = Color(0xFFECEFF1)
-private val TextSecondary = Color(0xFF78909C)
-private val TextMuted     = Color(0xFF455A64)
+
+private val AccentCyan  = Color(0xFF00E5FF)
+private val AccentGreen = Color(0xFF00E676)
+private val AccentRed   = Color(0xFFFF1744)
+
+
+private val Dark_BgDeep        = Color(0xFF090D1A)
+private val Dark_BgCard        = Color(0xFF111827)
+private val Dark_BgCardLight   = Color(0xFF1A2235)
+private val Dark_TextPrimary   = Color(0xFFECEFF1)
+private val Dark_TextSecondary = Color(0xFF78909C)
+private val Dark_TextMuted     = Color(0xFF455A64)
+
+
+private val Light_BgDeep        = Color(0xFFF0F4F8)
+private val Light_BgCard        = Color(0xFFFFFFFF)
+private val Light_BgCardLight   = Color(0xFFE2EAF4)
+private val Light_TextPrimary   = Color(0xFF0D1B2E)
+private val Light_TextSecondary = Color(0xFF4A6275)
+private val Light_TextMuted     = Color(0xFF90A4AE)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelFactory) {
+fun DetailScreen(
+    stockId      : Int,
+    navController: NavController,
+    factory      : ViewModelFactory,
+    themeVm      : ThemeViewModel
+) {
     val vm: DetailViewModel = viewModel(factory = factory)
     val stock   by vm.stock.collectAsStateWithLifecycle()
     val loading by vm.isLoading.collectAsStateWithLifecycle()
     val success by vm.updateSuccess.collectAsStateWithLifecycle()
+    val isDark  by themeVm.isDarkMode.collectAsStateWithLifecycle()
+
+
+    val bgDeep        = if (isDark) Dark_BgDeep        else Light_BgDeep
+    val bgCard        = if (isDark) Dark_BgCard        else Light_BgCard
+    val bgCardLight   = if (isDark) Dark_BgCardLight   else Light_BgCardLight
+    val textPrimary   = if (isDark) Dark_TextPrimary   else Light_TextPrimary
+    val textSecondary = if (isDark) Dark_TextSecondary else Light_TextSecondary
+    val textMuted     = if (isDark) Dark_TextMuted     else Light_TextMuted
+
+    val headerGradient = if (isDark)
+        Brush.verticalGradient(listOf(Color(0xFF0D1B2E), Dark_BgDeep))
+    else
+        Brush.verticalGradient(listOf(Color(0xFFDCEAF8), Light_BgDeep))
 
     LaunchedEffect(stockId) { vm.loadStock(stockId) }
     LaunchedEffect(success) { if (success) vm.resetUpdateSuccess() }
@@ -76,19 +106,18 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
         )
     }
 
-    // ✅ FIX: tfColors di level Composable, bukan di dalam lambda biasa
     val tfColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor      = TextPrimary,
-        unfocusedTextColor    = TextPrimary,
-        focusedBorderColor    = AccentCyan,
-        unfocusedBorderColor  = TextMuted.copy(.4f),
-        cursorColor           = AccentCyan,
-        focusedContainerColor   = BgCard,
-        unfocusedContainerColor = BgCard,
-        focusedLabelColor     = AccentCyan
+        focusedTextColor        = textPrimary,
+        unfocusedTextColor      = textPrimary,
+        focusedBorderColor      = AccentCyan,
+        unfocusedBorderColor    = textMuted.copy(.4f),
+        cursorColor             = AccentCyan,
+        focusedContainerColor   = bgCard,
+        unfocusedContainerColor = bgCard,
+        focusedLabelColor       = AccentCyan
     )
 
-    Box(Modifier.fillMaxSize().background(BgDeep)) {
+    Box(Modifier.fillMaxSize().background(bgDeep)) {
         if (loading) {
             CircularProgressIndicator(Modifier.align(Alignment.Center), color = AccentCyan)
             return@Box
@@ -106,7 +135,7 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color(0xFF0D1B2E), BgDeep)))
+                        .background(headerGradient)
                         .padding(top = 48.dp, bottom = 24.dp)
                         .padding(horizontal = 20.dp)
                 ) {
@@ -118,10 +147,9 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
                         ) {
                             IconButton(
                                 { navController.popBackStack() },
-                                Modifier.size(40.dp).clip(CircleShape).background(BgCardLight)
+                                Modifier.size(40.dp).clip(CircleShape).background(bgCardLight)
                             ) {
-
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = TextPrimary)
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = textPrimary)
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 IconButton(
@@ -137,7 +165,7 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
                                     },
                                     modifier = Modifier
                                         .size(40.dp).clip(CircleShape)
-                                        .background(if (isEditing) AccentCyan.copy(.2f) else BgCardLight)
+                                        .background(if (isEditing) AccentCyan.copy(.2f) else bgCardLight)
                                         .border(
                                             1.dp,
                                             if (isEditing) AccentCyan else Color.Transparent,
@@ -147,7 +175,7 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
                                     Icon(
                                         if (isEditing) Icons.Default.Check else Icons.Default.Edit,
                                         null,
-                                        tint = if (isEditing) AccentCyan else TextPrimary
+                                        tint = if (isEditing) AccentCyan else textPrimary
                                     )
                                 }
                                 IconButton(
@@ -168,7 +196,7 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
                             Box(
                                 Modifier
                                     .size(60.dp).clip(RoundedCornerShape(16.dp))
-                                    .background(BgCardLight)
+                                    .background(bgCardLight)
                                     .border(1.5.dp, plColor.copy(.5f), RoundedCornerShape(16.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -179,8 +207,8 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
                             }
                             Spacer(Modifier.width(16.dp))
                             Column {
-                                Text(s.ticker, color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                                Text(s.name, color = TextSecondary, fontSize = 14.sp)
+                                Text(s.ticker, color = textPrimary, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(s.name, color = textSecondary, fontSize = 14.sp)
                                 Box(
                                     Modifier
                                         .clip(RoundedCornerShape(6.dp))
@@ -194,15 +222,16 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
 
                         Spacer(Modifier.height(20.dp))
 
+
                         Card(
                             Modifier.fillMaxWidth(), RoundedCornerShape(20.dp),
-                            CardDefaults.cardColors(containerColor = BgCard),
+                            CardDefaults.cardColors(containerColor = bgCard),
                             border = BorderStroke(1.dp, plColor.copy(.3f))
                         ) {
                             Column(Modifier.padding(20.dp)) {
-                                Text("Nilai Saat Ini", color = TextSecondary, fontSize = 12.sp)
+                                Text("Nilai Saat Ini", color = textSecondary, fontSize = 12.sp)
                                 Text(
-                                    formatRupiah(s.currentValue), color = TextPrimary,
+                                    formatRupiah(s.currentValue), color = textPrimary,
                                     fontSize = 28.sp, fontWeight = FontWeight.ExtraBold
                                 )
                                 Spacer(Modifier.height(6.dp))
@@ -225,29 +254,29 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
                                     }
                                 }
                                 Spacer(Modifier.height(16.dp))
-                                HorizontalDivider(color = TextMuted.copy(.2f))
+                                HorizontalDivider(color = textMuted.copy(.2f))
                                 Spacer(Modifier.height(12.dp))
                                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("Harga Beli", color = TextMuted, fontSize = 10.sp)
+                                        Text("Harga Beli", color = textMuted, fontSize = 10.sp)
                                         Text(
-                                            formatRupiah(s.buyPrice), color = TextPrimary,
+                                            formatRupiah(s.buyPrice), color = textPrimary,
                                             fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                                             textAlign = TextAlign.Center
                                         )
                                     }
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("Modal Total", color = TextMuted, fontSize = 10.sp)
+                                        Text("Modal Total", color = textMuted, fontSize = 10.sp)
                                         Text(
-                                            formatRupiah(s.totalInvestment), color = TextPrimary,
+                                            formatRupiah(s.totalInvestment), color = textPrimary,
                                             fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                                             textAlign = TextAlign.Center
                                         )
                                     }
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("Lot", color = TextMuted, fontSize = 10.sp)
+                                        Text("Lot", color = textMuted, fontSize = 10.sp)
                                         Text(
-                                            "${s.quantity}", color = TextPrimary,
+                                            "${s.quantity}", color = textPrimary,
                                             fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                                             textAlign = TextAlign.Center
                                         )
@@ -268,21 +297,21 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
                         Spacer(Modifier.height(10.dp))
                         OutlinedTextField(
                             editPrice, { editPrice = it }, Modifier.fillMaxWidth(),
-                            label          = { Text("Harga Saat Ini (Rp/lembar)", color = TextMuted) },
+                            label           = { Text("Harga Saat Ini (Rp/lembar)", color = textMuted) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            shape          = RoundedCornerShape(12.dp), colors = tfColors, singleLine = true
+                            shape           = RoundedCornerShape(12.dp), colors = tfColors, singleLine = true
                         )
                         Spacer(Modifier.height(10.dp))
                         OutlinedTextField(
                             editQty, { editQty = it }, Modifier.fillMaxWidth(),
-                            label          = { Text("Jumlah Lot", color = TextMuted) },
+                            label           = { Text("Jumlah Lot", color = textMuted) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            shape          = RoundedCornerShape(12.dp), colors = tfColors, singleLine = true
+                            shape           = RoundedCornerShape(12.dp), colors = tfColors, singleLine = true
                         )
                         Spacer(Modifier.height(10.dp))
                         OutlinedTextField(
                             editNotes, { editNotes = it }, Modifier.fillMaxWidth(),
-                            label    = { Text("Catatan", color = TextMuted) },
+                            label    = { Text("Catatan", color = textMuted) },
                             shape    = RoundedCornerShape(12.dp), colors = tfColors, minLines = 3
                         )
                         Spacer(Modifier.height(16.dp))
@@ -302,13 +331,13 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
                             colors   = ButtonDefaults.buttonColors(containerColor = AccentCyan)
                         ) {
                             Text(
-                                "Simpan Perubahan", color = BgDeep,
+                                "Simpan Perubahan", color = Dark_BgDeep,
                                 fontWeight = FontWeight.ExtraBold, fontSize = 15.sp
                             )
                         }
                     } else {
                         Text(
-                            "INFORMASI", color = TextSecondary, fontSize = 11.sp,
+                            "INFORMASI", color = textSecondary, fontSize = 11.sp,
                             fontWeight = FontWeight.Bold, letterSpacing = 2.sp
                         )
                         Spacer(Modifier.height(10.dp))
@@ -326,15 +355,15 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
                                 Modifier.fillMaxWidth().padding(vertical = 8.dp),
                                 Arrangement.SpaceBetween
                             ) {
-                                Text(label, color = TextSecondary, fontSize = 14.sp)
-                                Text(value, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Text(label, color = textSecondary, fontSize = 14.sp)
+                                Text(value, color = textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             }
-                            HorizontalDivider(color = TextMuted.copy(.1f))
+                            HorizontalDivider(color = textMuted.copy(.1f))
                         }
                         if (s.notes.isNotBlank()) {
                             Spacer(Modifier.height(16.dp))
                             Text(
-                                "CATATAN", color = TextSecondary, fontSize = 11.sp,
+                                "CATATAN", color = textSecondary, fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold, letterSpacing = 2.sp
                             )
                             Spacer(Modifier.height(8.dp))
@@ -342,11 +371,11 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
                                 Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(BgCard)
-                                    .border(1.dp, BgCardLight, RoundedCornerShape(12.dp))
+                                    .background(bgCard)
+                                    .border(1.dp, bgCardLight, RoundedCornerShape(12.dp))
                                     .padding(16.dp)
                             ) {
-                                Text(s.notes, color = TextPrimary, fontSize = 14.sp, lineHeight = 22.sp)
+                                Text(s.notes, color = textPrimary, fontSize = 14.sp, lineHeight = 22.sp)
                             }
                         }
                     }
@@ -357,7 +386,7 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
             Modifier.align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Saham tidak ditemukan", color = TextSecondary, fontSize = 16.sp)
+            Text("Saham tidak ditemukan", color = textSecondary, fontSize = 16.sp)
         }
     }
 }

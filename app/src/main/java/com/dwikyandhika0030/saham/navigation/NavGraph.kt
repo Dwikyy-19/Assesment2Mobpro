@@ -25,20 +25,24 @@ fun NavGraph(
             )
         }
         composable(Screen.Add.route) {
-            AddScreen(navController = navController, factory = factory)
+            AddScreen(navController = navController, factory = factory, themeVm = themeVm)
         }
         composable(Screen.Ranking.route) {
-            RankingScreen(navController = navController, factory = factory)
+            RankingScreen(
+                navController = navController,
+                factory       = factory,
+                themeVm       = themeVm
+            )
         }
         composable(Screen.Recycle.route) {
-            RecycleScreen(navController = navController, factory = factory)
+            RecycleScreen(navController = navController, factory = factory, themeVm = themeVm)
         }
         composable(
             route     = Screen.Detail.route,
             arguments = listOf(navArgument("stockId") { type = NavType.IntType })
         ) { backStackEntry ->
             val stockId = backStackEntry.arguments?.getInt("stockId") ?: return@composable
-            DetailScreen(stockId = stockId, navController = navController, factory = factory)
+            DetailScreen(stockId = stockId, navController = navController, factory = factory, themeVm = themeVm)
         }
     }
 }
