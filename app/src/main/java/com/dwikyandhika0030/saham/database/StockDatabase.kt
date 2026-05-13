@@ -17,7 +17,7 @@ abstract class StockDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: StockDatabase? = null
 
-        // Migrasi 1 → 2: tambah kolom sector, notes, buyDate
+
         private val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE stocks ADD COLUMN sector TEXT NOT NULL DEFAULT ''")
@@ -26,7 +26,7 @@ abstract class StockDatabase : RoomDatabase() {
             }
         }
 
-        // Migrasi 2 → 3: tambah kolom deletedAt saja (nullable, tidak perlu DEFAULT)
+
         private val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE stocks ADD COLUMN deletedAt INTEGER")

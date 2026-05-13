@@ -62,7 +62,7 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
         Triple(pl, pct, pl >= 0)
     }
 
-    // ✅ FIX: tfColors dipindah ke level Composable, bukan di dalam lambda biasa
+
     val tfColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor      = TextPrimary,
         unfocusedTextColor    = TextPrimary,
@@ -77,7 +77,7 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
     Box(Modifier.fillMaxSize().background(BgDeep)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
 
-            // ── Header ────────────────────────────────────────────────────────
+
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -90,7 +90,7 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
                         onClick   = { navController.popBackStack() },
                         modifier  = Modifier.size(40.dp).clip(CircleShape).background(BgCardLight)
                     ) {
-                        // ✅ FIX: AutoMirrored
+
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = TextPrimary)
                     }
                     Spacer(Modifier.width(12.dp))
@@ -109,7 +109,7 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
 
             Column(Modifier.padding(horizontal = 20.dp)) {
 
-                // ── Preview P/L ───────────────────────────────────────────────
+
                 preview?.let { (pl, pct, isP) ->
                     val plC = if (isP) AccentGreen else AccentRed
                     Card(
@@ -147,7 +147,7 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
                     Spacer(Modifier.height(16.dp))
                 }
 
-                // ── Form ──────────────────────────────────────────────────────
+
                 Text(
                     "INFORMASI SAHAM", color = AccentCyan, fontSize = 11.sp,
                     fontWeight = FontWeight.Bold, letterSpacing = 2.sp
@@ -201,7 +201,7 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
                 )
                 Spacer(Modifier.height(8.dp))
 
-                // ✅ FIX: menuAnchor pakai MenuAnchorType
+
                 ExposedDropdownMenuBox(showDrop, { showDrop = it }) {
                     OutlinedTextField(
                         sector, {}, readOnly = true,
@@ -229,7 +229,7 @@ fun AddScreen(navController: NavController, factory: ViewModelFactory) {
                     minLines = 3, maxLines = 5
                 )
 
-                // ── Error message ─────────────────────────────────────────────
+
                 if (errMsg.isNotEmpty()) {
                     Spacer(Modifier.height(12.dp))
                     Box(

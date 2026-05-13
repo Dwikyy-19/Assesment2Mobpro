@@ -102,7 +102,7 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
 
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
 
-                // ── Hero ──────────────────────────────────────────────────────
+
                 Box(
                     Modifier
                         .fillMaxWidth()
@@ -120,7 +120,7 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
                                 { navController.popBackStack() },
                                 Modifier.size(40.dp).clip(CircleShape).background(BgCardLight)
                             ) {
-                                // ✅ FIX: AutoMirrored
+
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = TextPrimary)
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -258,7 +258,7 @@ fun DetailScreen(stockId: Int, navController: NavController, factory: ViewModelF
                     }
                 }
 
-                // ── Body ──────────────────────────────────────────────────────
+
                 Column(Modifier.padding(horizontal = 20.dp)) {
                     if (isEditing) {
                         Text(

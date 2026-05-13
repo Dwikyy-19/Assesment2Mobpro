@@ -15,7 +15,7 @@ data class Stock(
     val sector: String = "",
     val notes: String = "",
     val buyDate: Long = System.currentTimeMillis(),
-    val deletedAt: Long? = null  // ✅ null = aktif, ada nilai = di recycle bin
+    val deletedAt: Long? = null
 ) {
     val totalInvestment: Double  get() = buyPrice * quantity * 100
     val currentValue: Double     get() = currentPrice * quantity * 100

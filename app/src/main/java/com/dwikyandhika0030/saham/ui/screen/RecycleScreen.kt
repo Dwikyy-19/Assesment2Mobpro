@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package com.dwikyandhika0030.saham.ui.screen
 
 import androidx.compose.foundation.*

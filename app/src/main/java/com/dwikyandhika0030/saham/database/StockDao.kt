@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface StockDao {
 
-    // ✅ hanya tampilkan yang belum dihapus
+
     @Query("SELECT * FROM stocks WHERE deletedAt IS NULL ORDER BY id DESC")
     fun getAllStocks(): Flow<List<Stock>>
 
@@ -22,7 +22,7 @@ interface StockDao {
     """)
     fun searchStocks(query: String): Flow<List<Stock>>
 
-    // ✅ Top gainer & loser
+
     @Query("""
         SELECT * FROM stocks WHERE deletedAt IS NULL
         ORDER BY ((currentPrice - buyPrice) / buyPrice) DESC
@@ -35,7 +35,7 @@ interface StockDao {
     """)
     fun getTopLosers(): Flow<List<Stock>>
 
-    // ✅ Recycle bin
+
     @Query("SELECT * FROM stocks WHERE deletedAt IS NOT NULL ORDER BY deletedAt DESC")
     fun getDeletedStocks(): Flow<List<Stock>>
 
@@ -54,19 +54,19 @@ interface StockDao {
     @Update
     suspend fun updateStock(stock: Stock)
 
-    // ✅ soft delete — pindah ke recycle bin
+
     @Query("UPDATE stocks SET deletedAt = :time WHERE id = :id")
     suspend fun softDelete(id: Int, time: Long = System.currentTimeMillis())
 
-    // ✅ restore dari recycle bin
+
     @Query("UPDATE stocks SET deletedAt = NULL WHERE id = :id")
     suspend fun restoreStock(id: Int)
 
-    // ✅ hapus permanen
+
     @Delete
     suspend fun deleteStock(stock: Stock)
 
-    // ✅ kosongkan recycle bin
+
     @Query("DELETE FROM stocks WHERE deletedAt IS NOT NULL")
     suspend fun emptyRecycleBin()
 }

@@ -44,6 +44,6 @@ class MainViewModel(private val dao: StockDao) : ViewModel() {
 
     fun insertStock(stock: Stock) = viewModelScope.launch { dao.insertStock(stock) }
 
-    // ✅ soft delete
+
     fun deleteStock(stock: Stock) = viewModelScope.launch { dao.softDelete(stock.id) }
 }
